@@ -1,12 +1,14 @@
 
 import { useState } from "react";
 import axios from "axios";
+import "./Login.css";
 
 function Login({ onLogin }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -26,7 +28,7 @@ function Login({ onLogin }) {
     } catch (err) {
       setError(
         err.response?.data?.detail ||
-        "Login failed. Check your username and password."
+        "Invalid username or password. Please try again."
       );
     } finally {
       setLoading(false);
@@ -34,33 +36,77 @@ function Login({ onLogin }) {
   }
 
   return (
-    <div style={{ maxWidth: 350, margin: "80px auto" }}>
-      <h2>EmployPro Login</h2>
+    <div className="login-page">
 
-      <form onSubmit={handleSubmit}>
-        <label>Username</label>
-        <input
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          required
-          style={{ display: "block", width: "100%", marginBottom: 12 }}
-        />
+      <div className="login-card">
 
-        <label>Password</label>
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          style={{ display: "block", width: "100%", marginBottom: 12 }}
-        />
+        <div className="login-logo">
+          <div className="logo-icon">EP</div>
+          <h1>Employ<span>Pro</span></h1>
+          <p>Employee Management System</p>
+        </div>
 
-        {error && <p style={{ color: "red" }}>{error}</p>}
+        <div className="login-heading">
+          <h2>Welcome Back!</h2>
+          <p>Please login to your account</p>
+        </div>
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Logging in..." : "Login"}
-        </button>
-      </form>
+        <form onSubmit={handleSubmit}>
+
+          <div className="form-group">
+            <label>Username</label>
+            <input
+              type="text"
+              placeholder="Enter your username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              autoComplete="username"
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Password</label>
+
+            <div className="password-wrapper">
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                required
+              />
+
+              <button
+                type="button"
+                className="show-password"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
+          </div>
+
+          {error && <div className="error-message">{error}</div>}
+
+          <button
+            type="submit"
+            className="login-button"
+            disabled={loading}
+          >
+            {loading ? "Signing in..." : "Sign In →"}
+          </button>
+
+        </form>
+
+        <div className="login-footer">
+          <p>Secure Employee Management Portal</p>
+          <span>© 2026 EmployPro. All rights reserved.</span>
+        </div>
+
+      </div>
+
     </div>
   );
 }

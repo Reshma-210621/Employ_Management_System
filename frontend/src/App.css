@@ -1,4 +1,8 @@
 
+/* =====================================
+   GLOBAL STYLES
+===================================== */
+
 * {
   box-sizing: border-box;
 }
@@ -6,60 +10,140 @@
 body {
   margin: 0;
   font-family: "Segoe UI", Arial, sans-serif;
-  background: #f4f7fb;
-  color: #202a3b;
+  background: #f3f6fb;
+  color: #172b4d;
 }
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+/* =====================================
+   MAIN APP LAYOUT
+===================================== */
 
 .app-shell {
   display: flex;
   min-height: 100vh;
+  background: #f3f6fb;
 }
+
+/* =====================================
+   SIDEBAR
+===================================== */
 
 .app-shell .sidebar {
   width: 235px;
   min-height: 100vh;
   padding: 30px 18px;
-  background: #17243b;
-  color: white;
+  background: #142b4d;
+  color: #ffffff;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  box-shadow: 3px 0 12px rgba(15, 35, 65, 0.08);
 }
 
 .app-shell .sidebar h2 {
-  font-size: 25px;
-  margin: 0 0 42px;
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  letter-spacing: 0.3px;
 }
 
 .app-shell .sidebar h2 span {
-  color: #70d7bd;
+  color: #60a5fa;
+}
+
+.app-shell .sidebar-subtitle {
+  color: #bdcbe0;
+  font-size: 13px;
+  margin: 0;
 }
 
 .sidebar-label {
-  color: #9caac0;
+  color: #91a6c3;
   font-size: 11px;
   letter-spacing: 1.5px;
   padding-left: 12px;
 }
 
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 45px;
+}
+
 .app-shell .nav-item {
-  padding: 13px 12px;
-  margin: 5px 0;
-  color: #d4dceb;
+  width: 100%;
+  padding: 14px 15px;
+  margin: 0;
+  border: none;
   border-radius: 8px;
+  background: transparent;
+  color: #d5dfed;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background 0.2s ease;
+}
+
+.app-shell .nav-item:hover {
+  background: #233f65;
+  color: #ffffff;
 }
 
 .app-shell .nav-item.active {
-  background: #304563;
-  color: white;
+  background: #245da5;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: inset 3px 0 #93c5fd;
 }
 
 .sidebar-note {
   margin-top: auto;
   padding-top: 30px;
-  color: #aab6c8;
+  color: #aabbd1;
   font-size: 12px;
+  line-height: 1.6;
 }
+
+/* =====================================
+   LOGOUT BUTTON
+===================================== */
+
+.app-shell .logout-button {
+  width: 100%;
+  margin-top: 35px;
+  padding: 12px;
+  border: 1px solid #54749c;
+  border-radius: 8px;
+  background: transparent;
+  color: #ffffff;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.app-shell .logout-button:hover {
+  background: #b93845;
+  border-color: #b93845;
+}
+
+/* =====================================
+   MAIN CONTENT
+===================================== */
 
 .app-shell .main-content {
   flex: 1;
@@ -67,66 +151,174 @@ body {
   padding: 30px;
 }
 
+/* =====================================
+   TOPBAR
+===================================== */
+
 .app-shell .topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 15px;
-  margin-bottom: 25px;
+  gap: 20px;
+  margin-bottom: 30px;
 }
 
 .app-shell .topbar h1 {
   font-size: 29px;
-  margin: 0 0 7px;
+  font-weight: 700;
+  color: #142b4d;
+  margin: 0 0 8px;
 }
 
-.app-shell .topbar p,
-.app-shell .panel-heading p {
-  color: #778399;
+.app-shell .topbar p {
+  color: #718096;
   margin: 0;
+  font-size: 14px;
 }
 
-.avatar {
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.current-date {
+  padding: 10px 15px;
+  border: 1px solid #e0e8f3;
+  border-radius: 25px;
+  background: #ffffff;
+  color: #405675;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.app-shell .avatar {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #d9f4ec;
-  color: #167c65;
+  background: #174a7e;
+  color: #ffffff;
   display: grid;
   place-items: center;
-  font-weight: bold;
+  font-size: 18px;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: 0 3px 8px rgba(20, 43, 77, 0.15);
 }
+
+/* =====================================
+   ALERT MESSAGES
+===================================== */
+
+.app-shell .alert {
+  padding: 13px 16px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+.app-shell .alert.error {
+  background: #fff0f0;
+  color: #b42332;
+  border: 1px solid #f5caca;
+}
+
+.app-shell .alert.success {
+  background: #edf8f1;
+  color: #187044;
+  border: 1px solid #ccebd8;
+}
+
+/* =====================================
+   DASHBOARD STATISTICS
+===================================== */
 
 .app-shell .stats-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  margin-bottom: 22px;
-}
-
-.app-shell .stat-card,
-.app-shell .panel {
-  background: white;
-  border: 1px solid #e7ebf2;
-  border-radius: 12px;
-  box-shadow: 0 3px 12px rgba(23, 36, 59, 0.05);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 25px;
 }
 
 .app-shell .stat-card {
-  padding: 22px;
+  display: grid;
+  grid-template-columns: 65px minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  column-gap: 14px;
+  align-items: center;
+  background: #ffffff;
+  padding: 22px 18px;
+  border-radius: 12px;
+  border: 1px solid #e3eaf4;
+  box-shadow: 0 3px 12px rgba(20, 43, 77, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  min-width: 0;
+}
+
+.app-shell .stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 18px rgba(20, 43, 77, 0.09);
+}
+
+.app-shell .stat-icon {
+  grid-column: 1;
+  grid-row: 1 / 4;
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 25px;
+  background: #e7f1fc;
+}
+
+.employees-icon,
+.departments-icon,
+.payroll-icon,
+.date-icon {
+  background: #e7f1fc;
+  color: #174a7e;
 }
 
 .app-shell .stat-card p {
-  color: #778399;
-  margin: 0 0 12px;
+  grid-column: 2;
+  grid-row: 1;
+  color: #405675;
+  font-size: 13px;
+  margin: 0 0 5px;
 }
 
 .app-shell .stat-card h2 {
-  font-size: 30px;
-  margin: 0;
+  grid-column: 2;
+  grid-row: 2;
+  color: #142b4d;
+  font-size: 25px;
+  font-weight: 700;
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
 }
 
+.app-shell .stat-card span {
+  grid-column: 2;
+  grid-row: 3;
+  color: #8493a8;
+  font-size: 11px;
+}
+
+.app-shell .stat-card .date-value {
+  font-size: 20px;
+}
+
+/* =====================================
+   PANELS
+===================================== */
+
 .app-shell .panel {
+  background: #ffffff;
+  border: 1px solid #e3eaf4;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(20, 43, 77, 0.05);
   padding: 24px;
   margin-bottom: 22px;
 }
@@ -140,9 +332,21 @@ body {
 }
 
 .app-shell .panel-heading h2 {
-  font-size: 20px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #142b4d;
   margin: 0 0 7px;
 }
+
+.app-shell .panel-heading p {
+  color: #8491a5;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* =====================================
+   EMPLOYEE FORM
+===================================== */
 
 .app-shell .form-grid {
   display: grid;
@@ -158,55 +362,97 @@ body {
   font-weight: 600;
 }
 
-.app-shell .form-grid input,
-.app-shell .toolbar input,
-.app-shell .toolbar select {
-  display: block;
+.app-shell .form-grid input {
   width: 100%;
   min-width: 0;
   padding: 12px;
-  border: 1px solid #dce2ec;
+  border: 1px solid #dce4ef;
   border-radius: 7px;
-  background: white;
-  color: #202a3b;
+  background: #ffffff;
+  color: #263b57;
+  outline: none;
+  font-size: 13px;
+}
+
+.app-shell .form-grid input:focus {
+  border-color: #3478c8;
+  box-shadow: 0 0 0 3px rgba(52, 120, 200, 0.10);
 }
 
 .app-shell .form-actions {
   display: flex;
   gap: 10px;
   margin-top: 22px;
+  flex-wrap: wrap;
 }
 
-.app-shell .btn-primary,
-.app-shell .btn-secondary,
-.app-shell .edit-btn,
-.app-shell .delete-btn {
+/* =====================================
+   BUTTONS
+===================================== */
+
+.app-shell .primary-button {
+  padding: 10px 18px;
   border: none;
   border-radius: 7px;
-  padding: 10px 15px;
+  background: #2164ad;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.app-shell .primary-button:hover {
+  background: #174a82;
+}
+
+.app-shell .primary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.app-shell .secondary-button {
+  padding: 10px 18px;
+  border: 1px solid #d2dce9;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #405675;
   font-size: 13px;
   font-weight: 600;
 }
 
-.app-shell .btn-primary {
-  background: #2869dc;
-  color: white;
+.app-shell .secondary-button:hover {
+  background: #f3f6fb;
 }
 
-.app-shell .btn-secondary {
-  background: #edf1f7;
-  color: #354258;
+.app-shell .edit-button {
+  padding: 7px 13px;
+  border: 1px solid #c9dcf2;
+  border-radius: 6px;
+  background: #edf5fd;
+  color: #205d9e;
+  font-size: 12px;
 }
 
-.app-shell .edit-btn {
-  background: #e9f1ff;
-  color: #245ac0;
+.app-shell .edit-button:hover {
+  background: #dcecfb;
 }
 
-.app-shell .delete-btn {
-  background: #fff0ef;
-  color: #c23f3a;
+.app-shell .delete-button {
+  padding: 7px 13px;
+  border: 1px solid #f0d0d0;
+  border-radius: 6px;
+  background: #fff1f1;
+  color: #b42332;
+  font-size: 12px;
 }
+
+.app-shell .delete-button:hover {
+  background: #ffe2e2;
+}
+
+/* =====================================
+   SEARCH AND FILTER TOOLBAR
+===================================== */
 
 .app-shell .toolbar {
   display: grid;
@@ -214,6 +460,30 @@ body {
   gap: 12px;
   margin-bottom: 20px;
 }
+
+.app-shell .toolbar input,
+.app-shell .toolbar select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dce4ef;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #263b57;
+  outline: none;
+  font-size: 13px;
+}
+
+.app-shell .toolbar input:focus,
+.app-shell .toolbar select:focus {
+  border-color: #3478c8;
+  box-shadow: 0 0 0 3px rgba(52, 120, 200, 0.08);
+}
+
+/* =====================================
+   EMPLOYEE TABLE
+===================================== */
 
 .app-shell .table-wrapper {
   width: 100%;
@@ -227,17 +497,21 @@ body {
 }
 
 .app-shell th {
-  background: #f7f9fc;
-  color: #778399;
+  background: #f4f7fb;
+  color: #536781;
   padding: 14px 12px;
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
+  border-bottom: 1px solid #e5ebf3;
 }
 
 .app-shell td {
   padding: 15px 12px;
-  border-bottom: 1px solid #edf0f5;
+  border-bottom: 1px solid #edf1f6;
   font-size: 13px;
+  color: #344862;
+  white-space: nowrap;
 }
 
 .app-shell td strong,
@@ -247,27 +521,51 @@ body {
 
 .app-shell td small {
   margin-top: 5px;
-  color: #778399;
+  color: #8491a5;
 }
 
-.department-badge {
-  display: inline-block;
-  padding: 5px 9px;
-  border-radius: 20px;
-  background: #eaf7f2;
-  color: #18765c;
+.app-shell tbody tr {
+  transition: background 0.2s ease;
 }
+
+.app-shell tbody tr:hover {
+  background: #f7faff;
+}
+
+.app-shell .department-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #e8f2fc;
+  color: #205d9e;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* =====================================
+   ACTION BUTTONS
+===================================== */
 
 .app-shell .action-buttons {
   display: flex;
   gap: 7px;
+  align-items: center;
 }
+
+/* =====================================
+   EMPTY STATE
+===================================== */
 
 .app-shell .empty-state {
   text-align: center;
-  color: #778399;
+  color: #8491a5;
   padding: 28px 10px;
+  font-size: 14px;
 }
+
+/* =====================================
+   PAGINATION
+===================================== */
 
 .app-shell .pagination {
   display: flex;
@@ -275,29 +573,129 @@ body {
   justify-content: space-between;
   gap: 12px;
   margin-top: 20px;
+  flex-wrap: wrap;
 }
 
-.app-shell .pagination > div {
-  display: flex;
-  gap: 8px;
+.app-shell .pagination button {
+  padding: 8px 16px;
+  border: 1px solid #d5e1ef;
+  border-radius: 7px;
+  background: #2164ad;
+  color: #ffffff;
+  font-size: 12px;
 }
+
+.app-shell .pagination button:hover:not(:disabled) {
+  background: #174a82;
+}
+
+.app-shell .pagination button:disabled {
+  background: #e8edf4;
+  border-color: #e8edf4;
+  color: #9aa7b8;
+  cursor: not-allowed;
+}
+
+.app-shell .pagination span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* =====================================
+   PAYROLL CHART
+===================================== */
+
+.app-shell .payroll-panel {
+  margin-bottom: 25px;
+}
+
+.app-shell .payroll-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+  margin-top: 25px;
+}
+
+.app-shell .payroll-item {
+  width: 100%;
+}
+
+.app-shell .payroll-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.app-shell .payroll-label strong {
+  color: #344862;
+  font-weight: 600;
+}
+
+.app-shell .payroll-label span {
+  color: #536781;
+  font-weight: 600;
+}
+
+.app-shell .payroll-bar-track {
+  width: 100%;
+  height: 12px;
+  background: #eaf0f7;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.app-shell .payroll-bar-fill {
+  height: 100%;
+  background: #3478c8;
+  border-radius: 20px;
+  transition: width 0.5s ease;
+}
+
+/* =====================================
+   FOOTER
+===================================== */
 
 .app-shell .footer {
-  padding: 10px;
+  padding: 14px 10px;
   text-align: center;
-  color: #8893a5;
+  color: #8997aa;
   font-size: 12px;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN - TABLETS
+===================================== */
+
+@media (max-width: 1200px) {
+  .app-shell .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-shell .stat-card {
+    padding: 20px 16px;
+  }
 }
 
 @media (max-width: 900px) {
   .app-shell .sidebar {
-    width: 190px;
+    width: 195px;
   }
 
   .app-shell .main-content {
-    padding: 18px;
+    padding: 20px;
+  }
+
+  .app-shell .topbar h1 {
+    font-size: 25px;
   }
 }
+
+/* =====================================
+   RESPONSIVE DESIGN - MOBILE
+===================================== */
 
 @media (max-width: 650px) {
   .app-shell {
@@ -311,7 +709,21 @@ body {
   }
 
   .app-shell .sidebar h2 {
-    margin-bottom: 12px;
+    font-size: 23px;
+    margin-bottom: 5px;
+  }
+
+  .app-shell .sidebar nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 18px;
+  }
+
+  .app-shell .nav-item {
+    width: auto;
+    padding: 10px 12px;
+    font-size: 13px;
   }
 
   .app-shell .sidebar-label,
@@ -319,22 +731,1040 @@ body {
     display: none;
   }
 
-  .app-shell .nav-item {
-    display: inline-block;
-    margin-right: 5px;
+  .app-shell .logout-button {
+    width: auto;
+    margin-top: 15px;
+    padding: 10px 18px;
   }
 
   .app-shell .main-content {
-    padding: 14px;
+    padding: 16px;
   }
 
-  .app-shell .stats-grid,
-  .app-shell .form-grid,
+  .app-shell .topbar {
+    align-items: flex-start;
+  }
+
+  .app-shell .topbar h1 {
+    font-size: 22px;
+  }
+
+  .app-shell .topbar p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .topbar-right {
+    gap: 8px;
+  }
+
+  .current-date {
+    display: none;
+  }
+
+  .app-shell .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .app-shell .stat-card {
+    padding: 18px;
+  }
+
+  .app-shell .form-grid {
+    grid-template-columns: 1fr;
+  }
+
   .app-shell .toolbar {
     grid-template-columns: 1fr;
   }
 
   .app-shell .panel {
-    padding: 16px;
+    padding: 17px;
+  }
+
+  .app-shell .panel-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .app-shell .panel-heading h2 {
+    font-size: 17px;
+  }
+
+  .app-shell .stat-card h2 {
+    font-size: 23px;
+  }
+
+  .app-shell .pagination {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .app-shell .payroll-label {
+    font-size: 12px;
   }
 }
+
+/* =====================================
+   SMALL MOBILE DEVICES
+===================================== */
+
+@media (max-width: 400px) {
+  .app-shell .topbar h1 {
+    font-size: 19px;
+  }
+
+  .app-shell .main-content {
+    padding: 10px;
+  }
+
+  .app-shell .stat-card {
+    padding: 15px;
+  }
+
+  .app-shell .form-actions button {
+    width: 100%;
+  }
+
+  .app-shell .action-buttons {
+    flex-wrap: wrap;
+  }
+}
+/* Department Distribution */
+
+.distribution-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 22px;
+}
+
+.distribution-item {
+  width: 100%;
+}
+
+.distribution-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 9px;
+  font-size: 14px;
+}
+
+.distribution-label strong {
+  color: #26364b;
+}
+
+.distribution-label span {
+  color: #718096;
+  font-size: 13px;
+}
+
+.distribution-track {
+  width: 100%;
+  height: 9px;
+  background: #edf1f6;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.distribution-fill {
+  height: 100%;
+  background: #3974bd;
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+/* Recent Activity */
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 15px;
+}
+
+.activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.activity-item:last-child {
+  border-bottom: none;
+}
+
+.activity-dot {
+  width: 11px;
+  height: 11px;
+  min-width: 11px;
+  margin-top: 5px;
+  background: #3974bd;
+  border-radius: 50%;
+}
+
+.activity-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.activity-details strong {
+  color: #26364b;
+  font-size: 14px;
+}
+
+.activity-details p {
+  margin: 0;
+  color: #526176;
+  font-size: 13px;
+}
+
+.activity-details span {
+  color: #8995a5;
+  font-size: 12px;
+}
+
+/* =====================================
+   EMPLOYPRO - FINAL DASHBOARD POLISH
+===================================== */
+
+/* Main background */
+.app-shell .main-content {
+  background: #f4f7fc;
+}
+
+/* Dashboard statistic cards */
+.app-shell .stat-card {
+  border-radius: 15px;
+  padding: 24px 20px;
+  border: 1px solid #e5ebf5;
+  box-shadow: 0 4px 15px rgba(20, 43, 77, 0.06);
+}
+
+.app-shell .stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(20, 43, 77, 0.10);
+}
+
+.app-shell .stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+}
+
+/* Dashboard panels */
+.app-shell .panel {
+  border-radius: 15px;
+  padding: 26px;
+  border: 1px solid #e5ebf5;
+  box-shadow: 0 4px 15px rgba(20, 43, 77, 0.05);
+  transition: box-shadow 0.2s ease;
+}
+
+.app-shell .panel:hover {
+  box-shadow: 0 7px 20px rgba(20, 43, 77, 0.08);
+}
+
+/* Panel headings */
+.app-shell .panel-heading h2 {
+  font-size: 20px;
+  letter-spacing: -0.3px;
+}
+
+.app-shell .panel-heading p {
+  line-height: 1.6;
+}
+
+/* Payroll chart */
+.app-shell .payroll-chart {
+  gap: 26px;
+}
+
+.app-shell .payroll-bar-track {
+  height: 13px;
+  background: #edf2f9;
+  border-radius: 20px;
+}
+
+.app-shell .payroll-bar-fill {
+  background: linear-gradient(90deg, #3478c8, #60a5fa);
+  border-radius: 20px;
+}
+
+/* Department distribution */
+.app-shell .distribution-track {
+  height: 11px;
+  background: #edf2f9;
+}
+
+.app-shell .distribution-fill {
+  background: linear-gradient(90deg, #3478c8, #60a5fa);
+}
+
+/* Employee table */
+.app-shell th {
+  padding: 16px 14px;
+  background: #f5f8fd;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.app-shell td {
+  padding: 17px 14px;
+}
+
+.app-shell tbody tr:hover {
+  background: #f4f8ff;
+}
+
+/* Department badges */
+.app-shell .department-badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #eaf3ff;
+  color: #2463a5;
+}
+
+/* Buttons */
+.app-shell .primary-button {
+  padding: 11px 20px;
+  border-radius: 8px;
+  background: #2868b2;
+  box-shadow: 0 3px 8px rgba(40, 104, 178, 0.15);
+}
+
+.app-shell .primary-button:hover {
+  background: #174a82;
+  transform: translateY(-1px);
+}
+
+/* Recent activity */
+.app-shell .activity-item {
+  padding: 18px 4px;
+}
+
+.app-shell .activity-dot {
+  box-shadow: 0 0 0 5px #eaf3ff;
+}
+
+/* Smooth transitions */
+.app-shell button,
+.app-shell input,
+.app-shell select {
+  transition: all 0.2s ease;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+  .app-shell .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .app-shell .panel {
+    padding: 18px;
+  }
+
+  .app-shell .stat-card {
+    padding: 19px;
+  }
+
+  .app-shell .panel-heading h2 {
+    font-size: 18px;
+  }
+}
+
+/* =====================================
+   EMPLOYPRO - V2 VISUAL REDESIGN
+===================================== */
+
+/* Sidebar */
+.app-shell .sidebar {
+  width: 250px;
+  padding: 32px 20px;
+  background: #112746;
+}
+
+.app-shell .sidebar h2 {
+  font-size: 27px;
+  letter-spacing: -0.5px;
+}
+
+.app-shell .sidebar nav {
+  margin-top: 55px;
+  gap: 12px;
+}
+
+.app-shell .nav-item {
+  padding: 16px;
+  border-radius: 10px;
+}
+
+/* Main content */
+.app-shell .main-content {
+  padding: 32px;
+  background: #f3f6fc;
+}
+
+/* Welcome header */
+.app-shell .topbar {
+  background: #ffffff;
+  padding: 22px 25px;
+  border-radius: 15px;
+  border: 1px solid #e6edf6;
+  box-shadow: 0 4px 15px rgba(20, 43, 77, 0.04);
+  margin-bottom: 28px;
+}
+
+.app-shell .topbar h1 {
+  font-size: 27px;
+}
+
+.app-shell .topbar p {
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+/* Statistics cards */
+.app-shell .stats-grid {
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.app-shell .stat-card {
+  min-height: 145px;
+  padding: 24px 20px;
+  border-radius: 14px;
+  border: 1px solid #e4ebf5;
+  border-top: 4px solid #397bd0;
+  box-shadow: 0 5px 18px rgba(20, 43, 77, 0.06);
+}
+
+.app-shell .stat-card:nth-child(2) {
+  border-top-color: #8b72d6;
+}
+
+.app-shell .stat-card:nth-child(3) {
+  border-top-color: #20a58b;
+}
+
+.app-shell .stat-card:nth-child(4) {
+  border-top-color: #e4a23b;
+}
+
+.app-shell .stat-icon {
+  width: 62px;
+  height: 62px;
+  border-radius: 17px;
+}
+
+/* Dashboard panels */
+.app-shell .panel {
+  padding: 28px;
+  margin-bottom: 25px;
+  border-radius: 15px;
+  border: 1px solid #e5ebf5;
+  box-shadow: 0 5px 18px rgba(20, 43, 77, 0.05);
+}
+
+.app-shell .panel-heading {
+  margin-bottom: 28px;
+}
+
+.app-shell .panel-heading h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+
+/* =====================================
+   PROFESSIONAL DASHBOARD CHARTS
+===================================== */
+
+/* Payroll Chart */
+
+.app-shell .payroll-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 28px;
+  width: 100%;
+}
+
+.app-shell .payroll-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.app-shell .payroll-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.app-shell .payroll-label strong {
+  color: #334155;
+}
+
+.app-shell .payroll-label span {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.app-shell .payroll-bar-track {
+  width: 100%;
+  height: 13px;
+  background: #edf2f9;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.app-shell .payroll-bar-fill {
+  height: 100%;
+  min-width: 4px;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #4f46e5, #818cf8);
+  transition: width 0.5s ease;
+}
+
+/* Department Distribution */
+
+.app-shell .distribution-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 28px;
+  width: 100%;
+}
+
+.app-shell .distribution-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.app-shell .distribution-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.app-shell .distribution-label strong {
+  color: #334155;
+}
+
+.app-shell .distribution-label span {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.app-shell .distribution-track {
+  width: 100%;
+  height: 13px;
+  background: #edf2f9;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.app-shell .distribution-fill {
+  height: 100%;
+  min-width: 4px;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #0d9488, #5eead4);
+  transition: width 0.5s ease;
+}
+
+
+/* Employee table */
+.app-shell .table-wrapper {
+  border: 1px solid #e8edf5;
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+.app-shell th {
+  background: #f1f5fb;
+}
+
+.app-shell tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Buttons */
+.app-shell .primary-button {
+  padding: 12px 20px;
+  border-radius: 9px;
+  background: #2868b2;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .app-shell .sidebar {
+    width: 195px;
+  }
+}
+
+@media (max-width: 650px) {
+  .app-shell .main-content {
+    padding: 16px;
+  }
+
+  .app-shell .topbar {
+    padding: 18px;
+  }
+
+  .app-shell .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dashboard Analytics - Two Column Layout */
+.dashboard-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.dashboard-analytics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  width: 100%;
+  align-items: stretch;
+}
+
+.dashboard-analytics .panel {
+  min-width: 0;
+  margin: 0;
+  height: 100%;
+}
+
+/* Responsive layout */
+@media (max-width: 900px) {
+  .dashboard-analytics {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Recent Employees and Recent Activity */
+.dashboard-bottom {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.dashboard-bottom .panel {
+  min-width: 0;
+  margin: 0;
+  height: 100%;
+}
+
+@media (max-width: 900px) {
+  .dashboard-bottom {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* =================================
+   PREMIUM DASHBOARD STAT CARDS
+================================= */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 0;
+}
+
+.stat-card {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid #e8edf5;
+  border-radius: 16px;
+  padding: 24px;
+  min-width: 0;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(15, 23, 42, 0.09);
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+  margin-bottom: 18px;
+}
+
+.employees-icon {
+  background: #e8f0ff;
+}
+
+.departments-icon {
+  background: #e8faf3;
+}
+
+.payroll-icon {
+  background: #fff3df;
+}
+
+.date-icon {
+  background: #f2eaff;
+}
+
+.stat-card p {
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0 0 9px;
+}
+
+.stat-card h2 {
+  color: #172033;
+  font-size: 29px;
+  font-weight: 700;
+  margin: 0 0 9px;
+  line-height: 1.2;
+}
+
+.stat-card span {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+@media (max-width: 1100px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* =================================
+   EMPLOYPRO - FINAL SIDEBAR DESIGN
+================================= */
+
+.app-shell .sidebar {
+  width: 250px;
+  min-height: 100vh;
+  padding: 32px 20px;
+  background: linear-gradient(180deg, #172554 0%, #0f172a 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  box-shadow: 4px 0 18px rgba(15, 23, 42, 0.12);
+}
+
+.app-shell .sidebar h2 {
+  color: #ffffff;
+  font-size: 27px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+  margin: 0 0 6px;
+}
+
+.app-shell .sidebar-subtitle {
+  color: #a5b4fc;
+  font-size: 12px;
+  margin: 0;
+}
+
+.app-shell .sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 48px;
+}
+
+.app-shell .nav-item {
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.app-shell .nav-item:hover {
+  background: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+}
+
+.app-shell .nav-item.active {
+  background: #4f46e5;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 5px 15px rgba(79, 70, 229, 0.30);
+}
+
+.app-shell .logout-button {
+  width: 100%;
+  margin-top: auto;
+  padding: 13px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.app-shell .logout-button:hover {
+  background: rgba(239, 68, 68, 0.20);
+  border-color: #ef4444;
+}
+
+@media (max-width: 900px) and (min-width: 651px) {
+  .app-shell .sidebar {
+    width: 195px;
+  }
+}
+
+/* =================================
+   PREMIUM DASHBOARD TOP HEADER
+================================= */
+
+.app-shell .topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: #ffffff;
+  padding: 24px 28px;
+  border: 1px solid #e5ebf5;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(20, 43, 77, 0.05);
+  margin-bottom: 28px;
+}
+
+.app-shell .topbar h1 {
+  color: #172554;
+  font-size: 28px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+  margin: 0 0 8px;
+}
+
+.app-shell .topbar p {
+  color: #64748b;
+  font-size: 14px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.app-shell .topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.app-shell .current-date {
+  padding: 11px 16px;
+  background: #f1f5ff;
+  border: 1px solid #e0e7ff;
+  border-radius: 30px;
+  color: #3949ab;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.app-shell .avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #4338ca);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+}
+
+@media (max-width: 650px) {
+  .app-shell .topbar {
+    padding: 18px;
+    align-items: flex-start;
+  }
+
+  .app-shell .topbar h1 {
+    font-size: 22px;
+  }
+}
+
+/* =================================
+   DASHBOARD PANEL FINAL POLISH
+================================= */
+
+.app-shell .dashboard-analytics .panel,
+.app-shell .dashboard-bottom .panel {
+  background: #ffffff;
+  border: 1px solid #e7edf6;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 5px 18px rgba(15, 23, 42, 0.045);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.app-shell .dashboard-analytics .panel:hover,
+.app-shell .dashboard-bottom .panel:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.075);
+}
+
+.app-shell .panel-heading {
+  padding-bottom: 15px;
+  border-bottom: 1px solid #edf1f7;
+}
+
+.app-shell .panel-heading h2 {
+  color: #172554;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.app-shell .panel-heading p {
+  color: #8491a5;
+  font-size: 13px;
+}
+
+/* Chart colors */
+.app-shell .payroll-bar-fill {
+  background: linear-gradient(90deg, #4f46e5, #818cf8);
+}
+
+.app-shell .distribution-fill {
+  background: linear-gradient(90deg, #0d9488, #5eead4);
+}
+
+/* Recent activity */
+.app-shell .activity-item {
+  padding: 17px 4px;
+}
+
+.app-shell .activity-dot {
+  background: #4f46e5;
+  box-shadow: 0 0 0 5px #eef2ff;
+}
+
+/* =================================
+   DEPARTMENT DONUT CHART
+================================= */
+
+.app-shell .donut-chart-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 15px;
+}
+
+.app-shell .donut-chart {
+  width: 55%;
+  height: 260px;
+  min-width: 0;
+}
+
+.app-shell .donut-legend {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.app-shell .legend-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.app-shell .legend-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.app-shell .legend-name strong {
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+.app-shell .legend-dot {
+  width: 11px;
+  height: 11px;
+  min-width: 11px;
+  border-radius: 50%;
+}
+
+.app-shell .legend-value {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.app-shell .legend-value strong {
+  color: #172554;
+}
+
+.app-shell .legend-value span {
+  color: #8491a5;
+}
+
+@media (max-width: 1100px) {
+  .app-shell .donut-chart-container {
+    flex-direction: column;
+  }
+
+  .app-shell .donut-chart {
+    width: 100%;
+    height: 230px;
+  }
+
+  .app-shell .donut-legend {
+    width: 100%;
+  }
+}
+
+

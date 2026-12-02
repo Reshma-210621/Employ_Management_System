@@ -2,6 +2,14 @@
 import { useEffect, useMemo, useState } from "react";
 import api from "./api";
 import Login from "./Login";
+import "./App.css";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
 
 const emptyForm = {
   name: "",
@@ -31,18 +39,33 @@ function App() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  const itemsPerPage = 5;
+  const [activeView, setActiveView] = useState("dashboard");
+  const [showForm, setShowForm] = useState(false);
+  const [recentActivity, setRecentActivity] = useState([]);
 
-  // Load employees from the Django API
+  const itemsPerPage = 5;
+  function addActivity(action, employeeName) {
+  const newActivity = {
+    id: Date.now(),
+    action,
+    employeeName,
+    date: new Date().toLocaleString("en-IN"),
+  };
+
+  setRecentActivity((previous) =>
+    [newActivity, ...previous].slice(0, 8)
+  );
+}
+
+  // Load employees from Django API
   async function loadEmployees() {
     setLoading(true);
     setError("");
 
     try {
       const response = await api.get("employee/");
-
-      // Supports normal arrays and Django REST Framework pagination
       const data = response.data;
+
       const employeeList = Array.isArray(data)
         ? data
         : Array.isArray(data.results)
@@ -52,14 +75,16 @@ function App() {
       setEmployees(employeeList);
     } catch (err) {
       if (err.response?.status === 401) {
-        setError("Your session has expired. Please log in again.");
+        setError("Your session has expired. Please login again.");
+
         localStorage.removeItem("access");
         localStorage.removeItem("refresh");
+
         setIsLoggedIn(false);
       } else {
         setError(
           err.response?.data?.detail ||
-            "Unable to load employees. Please check the Django server."
+          "Unable to load employees. Check your Django server."
         );
       }
     } finally {
@@ -67,24 +92,113 @@ function App() {
     }
   }
 
-  // Load employees after successful login
+  // Load employees after login
   useEffect(() => {
     if (isLoggedIn) {
       loadEmployees();
     }
   }, [isLoggedIn]);
 
-  // Update form fields
+  // Listen for automatic logout from API interceptor
+  useEffect(() => {
+    function handleAuthLogout() {
+      localStorage.removeItem("access");
+      localStorage.removeItem("refresh");
+      setIsLoggedIn(false);
+      setEmployees([]);
+    }
+
+    window.addEventListener("auth:logout", handleAuthLogout);
+
+    return () => {
+      window.removeEventListener("auth:logout", handleAuthLogout);
+    };
+  }, []);
+
+  // Dashboard statistics
+  const totalDepartments = useMemo(() => {
+    return new Set(
+      employees
+        .map((employee) => employee.department)
+        .filter(Boolean)
+    ).size;
+  }, [employees]);
+
+  const totalPayroll = useMemo(() => {
+    return employees.reduce(
+      (total, employee) => total + (Number(employee.salary) || 0),
+      0
+    );
+  }, [employees]);
+
+// Calculate payroll department-wise
+const payrollByDepartment = useMemo(() => {
+  const departmentTotals = {};
+
+  employees.forEach((employee) => {
+    const department = employee.department || "Other";
+    const salary = Number(employee.salary) || 0;
+
+    departmentTotals[department] =
+      (departmentTotals[department] || 0) + salary;
+  });
+
+  return Object.entries(departmentTotals)
+    .map(([department, payroll]) => ({
+      department,
+      payroll,
+    }))
+    .sort((a, b) => b.payroll - a.payroll);
+}, [employees]);
+
+const maxDepartmentPayroll = Math.max(
+  ...payrollByDepartment.map((item) => item.payroll),
+  1
+);
+
+
+  const latestJoiningDate = useMemo(() => {
+    const dates = employees
+      .map((employee) => employee.joining_date)
+      .filter(Boolean)
+      .sort()
+      .reverse();
+
+    return dates[0] || "N/A";
+  }, [employees]);
+  // Calculate employee distribution department-wise
+const departmentDistribution = useMemo(() => {
+  const departmentCounts = {};
+
+  employees.forEach((employee) => {
+    const department = employee.department || "Other";
+
+    departmentCounts[department] =
+      (departmentCounts[department] || 0) + 1;
+  });
+
+  return Object.entries(departmentCounts)
+    .map(([department, count]) => ({
+      department,
+      count,
+      percentage: employees.length
+        ? (count / employees.length) * 100
+        : 0,
+    }))
+    .sort((a, b) => b.count - a.count);
+}, [employees]);
+
+  // Handle form input changes
   function handleChange(event) {
     const { name, value } = event.target;
 
-    setForm((previousForm) => ({
-      ...previousForm,
+    setForm((previous) => ({
+      ...previous,
       [name]: value,
     }));
   }
 
-  // Add or update an employee
+  // Add or update employee
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -100,43 +214,46 @@ function App() {
 
     try {
       if (editingId !== null) {
-        await api.put(`employee/${editingId}/`, payload);
-        setMessage("Employee updated successfully.");
-      } else {
-        await api.post("employee/", payload);
-        setMessage("Employee added successfully.");
-      }
+  await api.put(`employee/${editingId}/`, payload);
+  setMessage("Employee updated successfully.");
+  addActivity("Updated employee", form.name);
+} else {
+  await api.post("employee/", payload);
+  setMessage("Employee added successfully.");
+  addActivity("Added new employee", form.name);
+}
 
       setForm(emptyForm);
       setEditingId(null);
+      setShowForm(false);
 
       await loadEmployees();
     } catch (err) {
       const data = err.response?.data;
 
       if (data && typeof data === "object") {
-        const validationMessages = Object.entries(data)
+        const details = Object.entries(data)
           .map(([field, value]) => {
-            const details = Array.isArray(value)
+            const errorMessage = Array.isArray(value)
               ? value.join(", ")
               : typeof value === "string"
                 ? value
                 : JSON.stringify(value);
 
-            return `${field}: ${details}`;
+            return `${field}: ${errorMessage}`;
           })
           .join(" | ");
 
-        setError(validationMessages || "Unable to save employee.");
+        setError(details || "Unable to save employee.");
       } else {
-        setError("Unable to save employee. Please try again.");
+        setError("Unable to save employee.");
       }
     } finally {
       setSaving(false);
     }
   }
 
-  // Fill the form with employee details for editing
+  // Edit employee
   function handleEdit(employee) {
     setEditingId(employee.id);
 
@@ -150,49 +267,51 @@ function App() {
       joining_date: employee.joining_date ?? "",
     });
 
+    setShowForm(true);
+    setActiveView("employees");
     setError("");
     setMessage("");
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // Delete an employee
-  async function handleDelete(id) {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this employee?"
-    );
+  // Cancel editing
+  function handleCancelEdit() {
+    setForm(emptyForm);
+    setEditingId(null);
+    setShowForm(false);
+  }
 
-    if (!confirmed) return;
+  // Delete employee
+  async function handleDelete(id) {
+    if (!window.confirm("Are you sure you want to delete this employee?")) {
+      return;
+    }
 
     setError("");
     setMessage("");
 
     try {
-      await api.delete(`employee/${id}/`);
-      setMessage("Employee deleted successfully.");
+      const deletedEmployee = employees.find(
+  (employee) => employee.id === id
+);
 
-      if (editingId === id) {
-        handleCancelEdit();
-      }
+await api.delete(`employee/${id}/`);
 
-      await loadEmployees();
+setMessage("Employee deleted successfully.");
+
+addActivity(
+  "Deleted employee",
+  deletedEmployee?.name || "Employee"
+);
+
+await loadEmployees();
     } catch (err) {
       setError(
-        err.response?.data?.detail ||
-          "Unable to delete employee. Please try again."
+        err.response?.data?.detail || "Unable to delete employee."
       );
     }
   }
 
-  // Cancel editing
-  function handleCancelEdit() {
-    setEditingId(null);
-    setForm(emptyForm);
-    setError("");
-    setMessage("");
-  }
-
-  // Log out
+  // Logout
   function handleLogout() {
     localStorage.removeItem("access");
     localStorage.removeItem("refresh");
@@ -201,11 +320,13 @@ function App() {
     setEmployees([]);
     setForm(emptyForm);
     setEditingId(null);
-    setError("");
+    setShowForm(false);
+    setActiveView("dashboard");
     setMessage("");
+    setError("");
   }
 
-  // Department options for the filter
+  // Department list for filter
   const departments = useMemo(() => {
     return [
       "All",
@@ -217,18 +338,15 @@ function App() {
     ];
   }, [employees]);
 
-  // Search and filter employees
+  // Search and department filtering
   const filteredEmployees = useMemo(() => {
-    const searchText = search.trim().toLowerCase();
-
     return employees.filter((employee) => {
-      const matchesSearch = [
-        employee.name,
-        employee.email,
-        employee.department,
-      ].some((value) =>
-        String(value ?? "").toLowerCase().includes(searchText)
-      );
+      const searchText = search.toLowerCase();
+
+      const matchesSearch =
+        employee.name?.toLowerCase().includes(searchText) ||
+        employee.email?.toLowerCase().includes(searchText) ||
+        employee.department?.toLowerCase().includes(searchText);
 
       const matchesDepartment =
         departmentFilter === "All" ||
@@ -246,19 +364,17 @@ function App() {
 
   const safePage = Math.min(currentPage, totalPages);
 
-  const startIndex = (safePage - 1) * itemsPerPage;
-
   const paginatedEmployees = filteredEmployees.slice(
-    startIndex,
-    startIndex + itemsPerPage
+    (safePage - 1) * itemsPerPage,
+    safePage * itemsPerPage
   );
 
-  // Reset to first page when search or filter changes
+  // Reset page when search or filter changes
   useEffect(() => {
     setCurrentPage(1);
   }, [search, departmentFilter]);
 
-  // Show login until a token is available
+  // Show login screen when logged out
   if (!isLoggedIn) {
     return (
       <Login
@@ -271,336 +387,579 @@ function App() {
   }
 
   return (
-    <div className="container py-4">
-      <div className="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div className="app-shell">
+
+      {/* Sidebar */}
+      <aside className="sidebar">
+        <h2>EmployPro</h2>
+        <p className="sidebar-subtitle">Employee Management</p>
+
+        <nav>
+          <button
+            className={
+              activeView === "dashboard"
+                ? "nav-item active"
+                : "nav-item"
+            }
+            onClick={() => setActiveView("dashboard")}
+          >
+            Dashboard
+          </button>
+
+          <button
+            className={
+              activeView === "employees"
+                ? "nav-item active"
+                : "nav-item"
+            }
+            onClick={() => setActiveView("employees")}
+          >
+            Employees
+          </button>
+        </nav>
+
+        <button className="logout-button" onClick={handleLogout}>
+          Logout
+        </button>
+      </aside>
+
+      {/* Main content */}
+      <main className="main-content">
+
+        
+{/* Topbar */}
+<header className="topbar">
+  <div>
+    <h1>
+      {activeView === "dashboard"
+        ? "Welcome back, Reshma!"
+        : "Employee Management"}
+    </h1>
+
+    <p>
+      {activeView === "dashboard"
+        ? "Here's what's happening with your organization today."
+        : "Manage your employee records efficiently."}
+    </p>
+  </div>
+
+  <div className="topbar-right">
+    <span className="current-date">
+      {new Date().toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })}
+    </span>
+
+    <div className="avatar">R</div>
+  </div>
+</header>
+
+
+        {/* Messages */}
+        {error && <div className="alert error">{error}</div>}
+        {message && <div className="alert success">{message}</div>}
+
+        {/* Dashboard */}
+        
+{/* Dashboard */}
+{activeView === "dashboard" && (
+  <div className="dashboard-content">
+  <>
+    {/* Statistics Cards */}
+    <section className="stats-grid">
+
+      <div className="stat-card">
+        <div className="stat-icon employees-icon">👥</div>
+        <p>Total Employees</p>
+        <h2>{employees.length}</h2>
+        <span>Employees in organization</span>
+      </div>
+
+      <div className="stat-card">
+        <div className="stat-icon departments-icon">🏢</div>
+        <p>Total Departments</p>
+        <h2>{totalDepartments}</h2>
+        <span>Active departments</span>
+      </div>
+
+      <div className="stat-card">
+        <div className="stat-icon payroll-icon">💰</div>
+        <p>Total Monthly Payroll</p>
+        <h2>₹{totalPayroll.toLocaleString("en-IN")}</h2>
+        <span>Combined employee salaries</span>
+      </div>
+
+      <div className="stat-card">
+        <div className="stat-icon date-icon">📅</div>
+        <p>Latest Joining Date</p>
+        <h2 className="date-value">{latestJoiningDate}</h2>
+        <span>Most recent joining date</span>
+      </div>
+
+    </section>
+    
+    <div className="dashboard-analytics">
+    {/* Payroll Chart */}
+    <section className="panel payroll-panel">
+
+      <div className="panel-heading">
         <div>
-          <h1 className="mb-1">Employee Management System</h1>
-          <p className="text-muted mb-0">
-            Manage your employee records
-          </p>
+          <h2>Payroll by Department</h2>
+          <p>Monthly salary distribution across departments.</p>
+        </div>
+      </div>
+
+      {payrollByDepartment.length === 0 ? (
+        <p className="empty-state">
+          No payroll data available yet.
+        </p>
+      ) : (
+        <div className="payroll-chart">
+
+          {payrollByDepartment.map((item) => {
+            const percentage =
+              (item.payroll / maxDepartmentPayroll) * 100;
+
+            return (
+              <div className="payroll-item" key={item.department}>
+
+                <div className="payroll-label">
+                  <strong>{item.department}</strong>
+
+                  <span>
+                    ₹{item.payroll.toLocaleString("en-IN")}
+                  </span>
+                </div>
+
+                <div className="payroll-bar-track">
+                  <div
+                    className="payroll-bar-fill"
+                    style={{ width: `${percentage}%` }}
+                  />
+                </div>
+
+              </div>
+            );
+          })}
+
+        </div>
+      )}
+
+    </section>
+
+    
+{/* Department Distribution */}
+<section className="panel distribution-panel">
+  <div className="panel-heading">
+    <div>
+      <h2>Department Distribution</h2>
+      <p>Employee count across each department.</p>
+    </div>
+  </div>
+
+  {departmentDistribution.length === 0 ? (
+    <p className="empty-state">
+      No department data available yet.
+    </p>
+  ) : (
+    <div className="donut-chart-container">
+
+      <div className="donut-chart">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={departmentDistribution}
+              dataKey="count"
+              nameKey="department"
+              cx="50%"
+              cy="50%"
+              innerRadius="60%"
+              outerRadius="85%"
+              paddingAngle={4}
+              cornerRadius={5}
+            >
+              {departmentDistribution.map((item, index) => (
+                <Cell
+                  key={item.department}
+                  fill={[
+                    "#4f46e5",
+                    "#0d9488",
+                    "#f59e0b",
+                    "#ec4899",
+                    "#3b82f6",
+                    "#8b5cf6",
+                  ][index % 6]}
+                />
+              ))}
+            </Pie>
+
+            <Tooltip />
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
+
+      <div className="donut-legend">
+        {departmentDistribution.map((item, index) => (
+          <div className="legend-item" key={item.department}>
+            <div className="legend-name">
+              <span
+                className="legend-dot"
+                style={{
+                  backgroundColor: [
+                    "#4f46e5",
+                    "#0d9488",
+                    "#f59e0b",
+                    "#ec4899",
+                    "#3b82f6",
+                    "#8b5cf6",
+                  ][index % 6],
+                }}
+              />
+              <strong>{item.department}</strong>
+            </div>
+
+            <div className="legend-value">
+              <strong>{item.count}</strong>
+              <span>{Math.round(item.percentage)}%</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+    </div>
+  )}
+</section>
+
+</div>
+    <div className="dashboard-bottom">
+    {/* Recent Employees */}
+    <section className="panel">
+
+      <div className="panel-heading">
+        <div>
+          <h2>Recent Employees</h2>
+          <p>Latest employee records in your organization.</p>
         </div>
 
         <button
-          type="button"
-          className="btn btn-outline-danger"
-          onClick={handleLogout}
+          className="primary-button"
+          onClick={() => setActiveView("employees")}
         >
-          Logout
+          View Employees
         </button>
       </div>
 
-      {error && (
-        <div className="alert alert-danger" role="alert">
-          {error}
+      {loading ? (
+        <p>Loading employees...</p>
+      ) : employees.length === 0 ? (
+        <p className="empty-state">
+          No employees added yet.
+        </p>
+      ) : (
+        <div className="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Position</th>
+                <th>Email</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {employees.slice(0, 5).map((employee) => (
+                <tr key={employee.id}>
+                  <td>{employee.name}</td>
+                  <td>{employee.department}</td>
+                  <td>{employee.position}</td>
+                  <td>{employee.email}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
 
-      {message && (
-        <div className="alert alert-success" role="status">
-          {message}
+    </section>
+    
+    {/* Recent Activity */}
+<section className="panel">
+  <div className="panel-heading">
+    <div>
+      <h2>Recent Activity</h2>
+      <p>Latest employee management activities.</p>
+    </div>
+  </div>
+
+  {recentActivity.length === 0 ? (
+    <p className="empty-state">
+      No recent activity. Add, edit or delete an employee to see activity here.
+    </p>
+  ) : (
+    <div className="activity-list">
+      {recentActivity.map((activity) => (
+        <div className="activity-item" key={activity.id}>
+          <div className="activity-dot" />
+
+          <div className="activity-details">
+            <strong>{activity.action}</strong>
+            <p>{activity.employeeName}</p>
+            <span>{activity.date}</span>
+          </div>
         </div>
-      )}
+      ))}
+    </div>
+  )}
+</section>
+</div>
+  </>
+  </div>
+)}
 
-      {/* Employee form */}
-      <div className="card shadow-sm mb-4">
-        <div className="card-header">
-          <h5 className="mb-0">
-            {editingId !== null ? "Edit Employee" : "Add Employee"}
-          </h5>
-        </div>
 
-        <div className="card-body">
-          <form onSubmit={handleSubmit}>
-            <div className="row g-3">
-              <div className="col-md-6">
-                <label htmlFor="name" className="form-label">
-                  Full Name
-                </label>
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  className="form-control"
-                  value={form.name}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
+        {/* Employees page */}
+        {activeView === "employees" && (
+          <>
+            <section className="panel">
+              <div className="panel-heading">
+                <div>
+                  <h2>
+                    {editingId ? "Edit Employee" : "Employee Records"}
+                  </h2>
 
-              <div className="col-md-6">
-                <label htmlFor="email" className="form-label">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  className="form-control"
-                  value={form.email}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
+                  <p>
+                    Add, update, search and manage employee details.
+                  </p>
+                </div>
 
-              <div className="col-md-6">
-                <label htmlFor="phone" className="form-label">
-                  Phone
-                </label>
-                <input
-                  id="phone"
-                  name="phone"
-                  type="text"
-                  className="form-control"
-                  value={form.phone}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="col-md-6">
-                <label htmlFor="department" className="form-label">
-                  Department
-                </label>
-                <input
-                  id="department"
-                  name="department"
-                  type="text"
-                  className="form-control"
-                  value={form.department}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="col-md-6">
-                <label htmlFor="position" className="form-label">
-                  Position
-                </label>
-                <input
-                  id="position"
-                  name="position"
-                  type="text"
-                  className="form-control"
-                  value={form.position}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="col-md-6">
-                <label htmlFor="salary" className="form-label">
-                  Salary
-                </label>
-                <input
-                  id="salary"
-                  name="salary"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  className="form-control"
-                  value={form.salary}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="col-md-6">
-                <label htmlFor="joining_date" className="form-label">
-                  Joining Date
-                </label>
-                <input
-                  id="joining_date"
-                  name="joining_date"
-                  type="date"
-                  className="form-control"
-                  value={form.joining_date}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="mt-3 d-flex gap-2">
-              <button
-                type="submit"
-                className="btn btn-primary"
-                disabled={saving}
-              >
-                {saving
-                  ? "Saving..."
-                  : editingId !== null
-                    ? "Update Employee"
-                    : "Add Employee"}
-              </button>
-
-              {editingId !== null && (
                 <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={handleCancelEdit}
+                  className="primary-button"
+                  onClick={() => {
+                    if (showForm) {
+                      handleCancelEdit();
+                    } else {
+                      setForm(emptyForm);
+                      setEditingId(null);
+                      setShowForm(true);
+                    }
+                  }}
                 >
-                  Cancel
+                  {showForm ? "Close Form" : "Add Employee"}
                 </button>
+              </div>
+
+              {showForm && (
+                <form onSubmit={handleSubmit}>
+                  <div className="form-grid">
+
+                    <input
+                      name="name"
+                      placeholder="Full name"
+                      value={form.name}
+                      onChange={handleChange}
+                      required
+                    />
+
+                    <input
+                      name="email"
+                      type="email"
+                      placeholder="Email"
+                      value={form.email}
+                      onChange={handleChange}
+                      required
+                    />
+
+                    <input
+                      name="phone"
+                      placeholder="Phone"
+                      value={form.phone}
+                      onChange={handleChange}
+                    />
+
+                    <input
+                      name="department"
+                      placeholder="Department"
+                      value={form.department}
+                      onChange={handleChange}
+                      required
+                    />
+
+                    <input
+                      name="position"
+                      placeholder="Position"
+                      value={form.position}
+                      onChange={handleChange}
+                      required
+                    />
+
+                    <input
+                      name="salary"
+                      type="number"
+                      placeholder="Salary"
+                      value={form.salary}
+                      onChange={handleChange}
+                      required
+                    />
+
+                    <input
+                      name="joining_date"
+                      type="date"
+                      value={form.joining_date}
+                      onChange={handleChange}
+                      required
+                    />
+
+                  </div>
+
+                  <div className="form-actions">
+                    <button
+                      type="submit"
+                      className="primary-button"
+                      disabled={saving}
+                    >
+                      {saving
+                        ? "Saving..."
+                        : editingId
+                          ? "Update Employee"
+                          : "Save Employee"}
+                    </button>
+
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={handleCancelEdit}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
               )}
-            </div>
-          </form>
-        </div>
-      </div>
+            </section>
 
-      {/* Search and filter */}
-      <div className="card shadow-sm mb-4">
-        <div className="card-body">
-          <div className="row g-3">
-            <div className="col-md-8">
-              <label htmlFor="search" className="form-label">
-                Search Employees
-              </label>
-              <input
-                id="search"
-                type="search"
-                className="form-control"
-                placeholder="Search by name, email, or department"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-            </div>
+            {/* Employee table */}
+            <section className="panel">
 
-            <div className="col-md-4">
-              <label htmlFor="departmentFilter" className="form-label">
-                Filter by Department
-              </label>
-              <select
-                id="departmentFilter"
-                className="form-select"
-                value={departmentFilter}
-                onChange={(event) =>
-                  setDepartmentFilter(event.target.value)
-                }
-              >
-                {departments.map((department) => (
-                  <option key={department} value={department}>
-                    {department}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </div>
-      </div>
+              <div className="toolbar">
+                <input
+                  type="text"
+                  placeholder="Search by name, email or department..."
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
 
-      {/* Employee table */}
-      <div className="card shadow-sm">
-        <div className="card-header d-flex justify-content-between align-items-center">
-          <h5 className="mb-0">Employee List</h5>
-          <span className="badge text-bg-primary">
-            {filteredEmployees.length} employees
-          </span>
-        </div>
-
-        <div className="card-body">
-          {loading ? (
-            <p className="text-center my-4">Loading employees...</p>
-          ) : paginatedEmployees.length === 0 ? (
-            <p className="text-center text-muted my-4">
-              No employees found.
-            </p>
-          ) : (
-            <div className="table-responsive">
-              <table className="table table-bordered table-hover align-middle">
-                <thead className="table-light">
-                  <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Department</th>
-                    <th>Position</th>
-                    <th>Salary</th>
-                    <th>Joining Date</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {paginatedEmployees.map((employee) => (
-                    <tr key={employee.id}>
-                      <td>{employee.id}</td>
-                      <td>{employee.name}</td>
-                      <td>{employee.email}</td>
-                      <td>{employee.phone}</td>
-                      <td>{employee.department}</td>
-                      <td>{employee.position}</td>
-                      <td>{employee.salary}</td>
-                      <td>{employee.joining_date}</td>
-                      <td>
-                        <div className="d-flex gap-2">
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-warning"
-                            onClick={() => handleEdit(employee)}
-                          >
-                            Edit
-                          </button>
-
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-danger"
-                            onClick={() => handleDelete(employee.id)}
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
+                <select
+                  value={departmentFilter}
+                  onChange={(event) =>
+                    setDepartmentFilter(event.target.value)
+                  }
+                >
+                  {departments.map((department) => (
+                    <option key={department} value={department}>
+                      {department}
+                    </option>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                </select>
+              </div>
 
-          {/* Pagination controls */}
-          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
-            <small className="text-muted">
-              {filteredEmployees.length === 0
-                ? "Showing 0 employees"
-                : `Showing ${startIndex + 1}–${Math.min(
-                    startIndex + itemsPerPage,
-                    filteredEmployees.length
-                  )} of ${filteredEmployees.length}`}
-            </small>
+              {loading ? (
+                <p>Loading employees...</p>
+              ) : paginatedEmployees.length === 0 ? (
+                <p className="empty-state">
+                  No matching employees found.
+                </p>
+              ) : (
+                <>
+                  <div className="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Name</th>
+                          <th>Email</th>
+                          <th>Department</th>
+                          <th>Position</th>
+                          <th>Salary</th>
+                          <th>Joining Date</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
 
-            <div className="d-flex gap-2">
-              <button
-                type="button"
-                className="btn btn-outline-primary btn-sm"
-                disabled={safePage <= 1}
-                onClick={() =>
-                  setCurrentPage((page) => Math.max(1, page - 1))
-                }
-              >
-                Previous
-              </button>
+                      <tbody>
+                        {paginatedEmployees.map((employee) => (
+                          <tr key={employee.id}>
+                            <td>{employee.name}</td>
+                            <td>{employee.email}</td>
 
-              <span className="align-self-center">
-                Page {safePage} of {totalPages}
-              </span>
+                            <td>
+                              <span className="department-badge">
+                                {employee.department}
+                              </span>
+                            </td>
 
-              <button
-                type="button"
-                className="btn btn-outline-primary btn-sm"
-                disabled={safePage >= totalPages}
-                onClick={() =>
-                  setCurrentPage((page) =>
-                    Math.min(totalPages, page + 1)
-                  )
-                }
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+                            <td>{employee.position}</td>
+
+                            <td>
+                              ₹{Number(employee.salary).toLocaleString("en-IN")}
+                            </td>
+
+                            <td>{employee.joining_date}</td>
+
+                            <td>
+                              <div className="action-buttons">
+                                <button
+                                  className="edit-button"
+                                  onClick={() => handleEdit(employee)}
+                                >
+                                  Edit
+                                </button>
+
+                                <button
+                                  className="delete-button"
+                                  onClick={() => handleDelete(employee.id)}
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Pagination */}
+                  <div className="pagination">
+                    <button
+                      disabled={safePage === 1}
+                      onClick={() => setCurrentPage(safePage - 1)}
+                    >
+                      Previous
+                    </button>
+
+                    <span>
+                      Page {safePage} of {totalPages}
+                    </span>
+
+                    <button
+                      disabled={safePage === totalPages}
+                      onClick={() => setCurrentPage(safePage + 1)}
+                    >
+                      Next
+                    </button>
+                  </div>
+                </>
+              )}
+            </section>
+          </>
+        )}
+
+        <footer className="footer">
+          Employee Management System
+        </footer>
+
+      </main>
     </div>
   );
 }

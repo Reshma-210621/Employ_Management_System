@@ -11,7 +11,7 @@ class Employee(models.Model):
     joining_date = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)
 
-def __str__(self):
-    return self.name
+    def __str__(self):
+        return self.name
 
 
