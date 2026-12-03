@@ -18,3 +18,9 @@ backend/venv/
 # Local databases
 *.sqlite3
 *.db
+
+# VS Code
+.vscode/
+
+# Build and temporary files
+*.log
