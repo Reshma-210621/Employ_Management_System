@@ -160,10 +160,15 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
-CORS_ALLOWED_ORIGINS = os.environ.get(
-    "CORS_ALLOWED_ORIGINS",
-    "http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:5176,http://localhost:5177"
-).split(",")
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "https://employ-management-system-nu.vercel.app",
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://employ-management-system-nu.vercel.app",
+]
 
 
 REST_FRAMEWORK = {
